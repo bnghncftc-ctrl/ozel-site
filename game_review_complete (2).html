@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Oyun İnceleme Sitesi</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 100%); color: #e0e0e0; }
+    header { background: linear-gradient(90deg, #1e3a8a 0%, #3b82f6 100%); padding: 2rem; text-align: center; color: white; box-shadow: 0 4px 20px rgba(0,0,0,0.3); }
+    h1 { font-size: 2.5rem; margin-bottom: 0.5rem; }
+    nav { background: rgba(30, 41, 59, 0.95); padding: 1rem; display: flex; justify-content: center; gap: 2rem; position: sticky; top: 0; z-index: 100; }
+    nav a { color: #94a3b8; text-decoration: none; padding: 0.5rem 1rem; border-radius: 8px; transition: all 0.3s; }
+    nav a:hover { background: rgba(59, 130, 246, 0.2); color: #60a5fa; }
+    .container { max-width: 1400px; margin: 2rem auto; padding: 0 2rem; display: grid; grid-template-columns: 300px 1fr; gap: 2rem; }
+    .sidebar { background: rgba(30, 41, 59, 0.6); padding: 1.5rem; border-radius: 12px; height: fit-content; position: sticky; top: 100px; }
+    .sidebar h3 { color: #60a5fa; margin: 1.5rem 0 1rem; font-size: 1.1rem; }
+    .sidebar h3:first-child { margin-top: 0; }
+    .search-box { width: 100%; padding: 0.8rem; border-radius: 8px; border: 1px solid rgba(148, 163, 184, 0.3); background: rgba(15, 23, 42, 0.6); color: white; margin-bottom: 1rem; }
+    .categories { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+    .cat { padding: 0.5rem 1rem; border-radius: 8px; background: rgba(15, 23, 42, 0.6); color: #94a3b8; cursor: pointer; transition: all 0.3s; font-size: 0.9rem; }
+    .cat:hover { background: rgba(59, 130, 246, 0.2); }
+    .cat.active { background: linear-gradient(90deg, #3b82f6, #8b5cf6); color: white; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem; }
+    .game { background: rgba(30, 41, 59, 0.6); border-radius: 12px; overflow: hidden; transition: transform 0.3s, box-shadow 0.3s; border: 1px solid rgba(59, 130, 246, 0.2); position: relative; }
+    .game:hover { transform: translateY(-8px); box-shadow: 0 12px 40px rgba(59, 130, 246, 0.3); }
+    .game.favorited::before { content: '❤'; position: absolute; top: 10px; right: 10px; font-size: 28px; z-index: 10; }
+    .game img { width: 100%; height: 200px; object-fit: cover; }
+    .game .body { padding: 1.2rem; }
+    .game h3 { color: #60a5fa; margin-bottom: 0.8rem; font-size: 1.3rem; }
+    .score { display: inline-block; padding: 0.4rem 0.8rem; border-radius: 8px; background: rgba(59, 130, 246, 0.2); color: #60a5fa; font-weight: bold; margin-right: 0.5rem; }
+    .platforms { display: flex; gap: 0.5rem; margin: 0.8rem 0; flex-wrap: wrap; }
+    .platform { font-size: 0.75rem; padding: 0.3rem 0.6rem; background: rgba(15, 23, 42, 0.8); border-radius: 6px; color: #94a3b8; }
+    .btn { padding: 0.6rem 1.2rem; border-radius: 8px; background: linear-gradient(90deg, #3b82f6, #8b5cf6); color: white; border: none; cursor: pointer; font-size: 0.9rem; transition: all 0.3s; margin-top: 0.5rem; margin-right: 0.5rem; }
+    .btn:hover { transform: scale(1.05); }
+    .btn-secondary { background: rgba(15, 23, 42, 0.8); color: #94a3b8; }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.9); align-items: center; justify-content: center; z-index: 1000; padding: 2rem; overflow-y: auto; }
+    .modal.open { display: flex; }
+    .modal-content { background: rgba(30, 41, 59, 0.95); border-radius: 12px; padding: 2rem; max-width: 900px; width: 100%; max-height: 90vh; overflow-y: auto; }
+    .modal-header { display: flex; justify-content: space-between; align-items: start; margin-bottom: 1.5rem; }
+    .modal-header h2 { color: #60a5fa; font-size: 2rem; }
+    .close { background: rgba(15, 23, 42, 0.8); border: none; color: #94a3b8; padding: 0.6rem 1.2rem; border-radius: 8px; cursor: pointer; }
+    .detail-section { margin: 1.5rem 0; }
+    .detail-section h4 { color: #60a5fa; margin-bottom: 0.8rem; font-size: 1.2rem; }
+    .pros-cons { background: rgba(15, 23, 42, 0.6); padding: 1rem; border-radius: 8px; margin-bottom: 1rem; }
+    .pros-cons ul { list-style: none; }
+    .pros-cons li { padding: 0.5rem 0 0.5rem 2rem; position: relative; }
+    .pros-cons.pros li::before { content: '✓'; position: absolute; left: 0; color: #10b981; font-weight: bold; font-size: 1.2rem; }
+    .pros-cons.cons li::before { content: '✗'; position: absolute; left: 0; color: #ef4444; font-weight: bold; font-size: 1.2rem; }
+    .rating-stars { display: flex; gap: 0.5rem; margin: 1rem 0; }
+    .star { font-size: 2rem; cursor: pointer; color: #374151; transition: color 0.2s; }
+    .star.active, .star:hover { color: #fbbf24; }
+    .video-container { position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 12px; margin: 1rem 0; }
+    .video-container iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
+    .notification { position: fixed; top: 20px; right: 20px; background: #10b981; color: white; padding: 1rem 1.5rem; border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.3); z-index: 1001; display: none; animation: slideIn 0.3s; }
+    .notification.show { display: block; }
+    @keyframes slideIn { from { transform: translateX(400px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    .compare-bar { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(30, 41, 59, 0.95); padding: 1rem; display: none; justify-content: space-between; align-items: center; z-index: 999; border-top: 2px solid #3b82f6; }
+    .compare-bar.active { display: flex; }
+    .compare-items { display: flex; gap: 1rem; }
+    .compare-item { padding: 0.5rem 1rem; background: rgba(15, 23, 42, 0.8); border-radius: 6px; }
+    footer { text-align: center; padding: 2rem; color: #94a3b8; margin-top: 3rem; border-top: 1px solid rgba(148, 163, 184, 0.2); }
+    @media(max-width: 1024px) { .container { grid-template-columns: 1fr; } .sidebar { position: relative; top: 0; } }
+  </style>
+</head>
+<body>
+  <div id="notification" class="notification"></div>
+  
+  <header>
+    <h1>🎮 OYUN İNCELEME PLATFORMU</h1>
+    <p>Detaylı İncelemeler • Puanlamalar • Karşılaştırmalar</p>
+  </header>
+  
+  <nav>
+    <a href="#hakkinda">Hakkında</a>
+    <a href="#incelemeler">İncelemeler</a>
+    <a href="#" onclick="showFavorites();return false">❤ Favoriler (<span id="fav-count">0</span>)</a>
+    <a href="#" onclick="showCompare();return false">⚖ Karşılaştır</a>
+  </nav>
+
+  <div class="container">
+    <aside class="sidebar">
+      <h3>🔍 Filtrele</h3>
+      <input id="search" class="search-box" placeholder="Oyun ara...">
+      
+      <div class="categories">
+        <div class="cat active" data-cat="all">Tümü</div>
+        <div class="cat" data-cat="Aksiyon">Aksiyon</div>
+        <div class="cat" data-cat="RPG">RPG</div>
+        <div class="cat" data-cat="FPS">FPS</div>
+      </div>
+    </aside>
+
+    <main>
+      <section id="incelemeler">
+        <h2 style="color:#60a5fa;margin-bottom:1.5rem;font-size:2rem">İncelemeler</h2>
+        
+        <div class="grid" id="games">
+          <article class="game" data-title="Cyberpunk 2077" data-cat="Aksiyon" data-id="cyberpunk" data-score="9.2">
+            <img src="https://image.api.playstation.com/vulcan/ap/rnd/202111/3013/cKZ4tKNFj9C00giTzYtH8PF1.png" alt="Cyberpunk">
+            <div class="body">
+              <h3>Cyberpunk 2077</h3>
+              <div><span class="score">9.2</span><span style="color:#94a3b8">Aksiyon, Açık Dünya</span></div>
+              <div class="platforms">
+                <span class="platform">PC</span>
+                <span class="platform">PS5</span>
+                <span class="platform">Xbox</span>
+              </div>
+              <p style="color:#94a3b8;margin-top:0.8rem">Night City'de geçen muhteşem açık dünya RPG.</p>
+              <button class="btn" onclick="openDetail('cyberpunk')">Detaylar</button>
+              <button class="btn btn-secondary" onclick="toggleFavorite('cyberpunk')">❤</button>
+              <button class="btn btn-secondary" onclick="addToCompare('cyberpunk')">⚖</button>
+            </div>
+          </article>
+
+          <article class="game" data-title="Elden Ring" data-cat="RPG" data-id="eldenring" data-score="9.7">
+            <img src="https://image.api.playstation.com/vulcan/img/rnd/202111/0506/hcFeWRVGHYK72uOw6Mn6f4Ms.jpg" alt="Elden Ring">
+            <div class="body">
+              <h3>Elden Ring</h3>
+              <div><span class="score">9.7</span><span style="color:#94a3b8">RPG, Soulslike</span></div>
+              <div class="platforms">
+                <span class="platform">PC</span>
+                <span class="platform">PS5</span>
+                <span class="platform">Xbox</span>
+              </div>
+              <p style="color:#94a3b8;margin-top:0.8rem">FromSoftware'in başyapıtı, zorlu boss savaşları.</p>
+              <button class="btn" onclick="openDetail('eldenring')">Detaylar</button>
+              <button class="btn btn-secondary" onclick="toggleFavorite('eldenring')">❤</button>
+              <button class="btn btn-secondary" onclick="addToCompare('eldenring')">⚖</button>
+            </div>
+          </article>
+
+          <article class="game" data-title="Valorant" data-cat="FPS" data-id="valorant" data-score="8.6">
+            <img src="https://www.riotgames.com/darkroom/1440/faad36e5333f25fc36c6d926cf51165c:3a86d4c5188af25c8bcc0d3bcf52a40e/life-at-val-leadership-article-header.png" alt="Valorant">
+            <div class="body">
+              <h3>Valorant</h3>
+              <div><span class="score">8.6</span><span style="color:#94a3b8">FPS, Rekabetçi</span></div>
+              <div class="platforms">
+                <span class="platform">PC</span>
+              </div>
+              <p style="color:#94a3b8;margin-top:0.8rem">Riot Games'in taktiksel 5v5 FPS oyunu.</p>
+              <button class="btn" onclick="openDetail('valorant')">Detaylar</button>
+              <button class="btn btn-secondary" onclick="toggleFavorite('valorant')">❤</button>
+              <button class="btn btn-secondary" onclick="addToCompare('valorant')">⚖</button>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    © 2025 — Oyun İnceleme Platformu • Demo
+  </footer>
+
+  <div id="compare-bar" class="compare-bar">
+    <div class="compare-items" id="compare-items"></div>
+    <button class="btn" onclick="performCompare()">Karşılaştır</button>
+  </div>
+
+  <div id="modal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div>
+          <h2 id="modal-title"></h2>
+          <p id="modal-meta" style="color:#94a3b8"></p>
+        </div>
+        <button class="close" onclick="closeModal()">✕ Kapat</button>
+      </div>
+      <div id="modal-body"></div>
+      <div style="margin-top:1.5rem">
+        <h4 style="color:#60a5fa;margin-bottom:0.8rem">Oyunu Puanla</h4>
+        <div class="rating-stars" id="rating-stars">
+          <span class="star" data-rating="1">★</span>
+          <span class="star" data-rating="2">★</span>
+          <span class="star" data-rating="3">★</span>
+          <span class="star" data-rating="4">★</span>
+          <span class="star" data-rating="5">★</span>
+          <span class="star" data-rating="6">★</span>
+          <span class="star" data-rating="7">★</span>
+          <span class="star" data-rating="8">★</span>
+          <span class="star" data-rating="9">★</span>
+          <span class="star" data-rating="10">★</span>
+        </div>
+        <div id="user-rating-display" style="color:#94a3b8;margin-top:0.5rem"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const GAMES = {
+      cyberpunk: {
+        title:'Cyberpunk 2077',
+        score:9.2,
+        meta:'Aksiyon • Açık Dünya • 2020',
+        platforms:['PC','PS5','Xbox'],
+        developer:'CD Projekt Red',
+        video:'https://www.youtube.com/embed/8X2kIfS6fb8',
+        description:'Night City\'te geçen açık dünya RPG. Phantom Liberty güncellemesi ile büyük iyileştirmeler aldı.',
+        pros:['Muhteşem atmosfer ve hikaye','Derin karakter özelleştirme','Detaylı ve canlı şehir','Gelişmiş yapay zeka'],
+        cons:['Lansmanındaki teknik sorunlar','Bazı görevler tekrarlayıcı','Yüksek sistem gereksinimleri'],
+        details:'Cyberpunk 2077, distopik bir gelecekte geçen Night City\'de vücut modifikasyonlarının yaygın olduğu bir dünyada oyuncuları V karakterini kontrol etmeye davet eder. Phantom Liberty eklentisi oyuna yeni görevler ve hikaye içerikleri kazandırdı.'
+      },
+      eldenring: {
+        title:'Elden Ring',
+        score:9.7,
+        meta:'RPG • Soulslike • 2022',
+        platforms:['PC','PS5','Xbox'],
+        developer:'FromSoftware',
+        video:'https://www.youtube.com/embed/AKXiKBnzpBQ',
+        description:'FromSoftware ve George R.R. Martin işbirliğiyle yaratılan açık dünya Soulslike oyunu.',
+        pros:['Devasa ve keşfedilmeye değer dünya','Mükemmel boss tasarımları','Derin savaş mekanikleri','Zengin lore ve hikaye'],
+        cons:['Yeni başlayanlar için çok zorlayıcı','Performans sorunları','Dolaylı hikaye anlatımı'],
+        details:'Elden Ring, FromSoftware\'in Soulslike uzmanlığını açık dünya formatıyla birleştiren devrim niteliğinde bir oyundur. The Lands Between dünyası farklı bölgelerle dolu olup her biri kendine özgü düşmanlar ve bosslarla donatılmıştır.'
+      },
+      valorant: {
+        title:'Valorant',
+        score:8.6,
+        meta:'FPS • Rekabetçi • 2020',
+        platforms:['PC'],
+        developer:'Riot Games',
+        video:'https://www.youtube.com/embed/e_E9W2vsRbQ',
+        description:'Riot Games\'in taktiksel 5v5 FPS oyunu. Ücretsiz ve rekabetçi.',
+        pros:['Ücretsiz oynanabilir','Dengeli karakter tasarımları','Güçlü anti-cheat','Aktif esports sahnesi'],
+        cons:['Dik öğrenme eğrisi','Sadece PC\'de mevcut','Toksik davranışlar'],
+        details:'Valorant, Counter-Strike benzeri taktiksel atış mekaniğini karakter tabanlı yeteneklerle birleştiren ücretsiz bir FPS oyunudur. 5v5 formatında takım kompozisyonu stratejinin önemli bir parçasıdır.'
+      }
+    };
+
+    let favorites = JSON.parse(localStorage.getItem('favorites') || '[]');
+    let compareList = [];
+    let userRatings = JSON.parse(localStorage.getItem('userRatings') || '{}');
+    let currentGameId = null;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      updateFavoriteUI();
+      initSearch();
+      initFilters();
+    });
+
+    function initSearch() {
+      document.getElementById('search').addEventListener('input', (e) => {
+        const query = e.target.value.toLowerCase();
+        document.querySelectorAll('.game').forEach(game => {
+          game.style.display = game.dataset.title.toLowerCase().includes(query) ? 'block' : 'none';
+        });
+      });
+    }
+
+    function initFilters() {
+      document.querySelectorAll('.cat').forEach(cat => {
+        cat.addEventListener('click', () => {
+          document.querySelectorAll('.cat').forEach(c => c.classList.remove('active'));
+          cat.classList.add('active');
+          const category = cat.dataset.cat;
+          document.querySelectorAll('.game').forEach(game => {
+            game.style.display = (category === 'all' || game.dataset.cat.includes(category)) ? 'block' : 'none';
+          });
+        });
+      });
+    }
+
+    function toggleFavorite(gameId) {
+      const index = favorites.indexOf(gameId);
+      if (index > -1) {
+        favorites.splice(index, 1);
+        showNotification('❌ Favorilerden kaldırıldı');
+      } else {
+        favorites.push(gameId);
+        showNotification('❤️ Favorilere eklendi!');
+      }
+      localStorage.setItem('favorites', JSON.stringify(favorites));
+      updateFavoriteUI();
+    }
+
+    function updateFavoriteUI() {
+      document.getElementById('fav-count').textContent = favorites.length;
+      document.querySelectorAll('.game').forEach(game => {
+        game.classList.toggle('favorited', favorites.includes(game.dataset.id));
+      });
+    }
+
+    function showFavorites() {
+      if (favorites.length === 0) {
+        showNotification('Henüz favori oyun eklemediniz');
+        return;
+      }
+      document.querySelectorAll('.game').forEach(game => {
+        game.style.display = favorites.includes(game.dataset.id) ? 'block' : 'none';
+      });
+      showNotification(`${favorites.length} favori oyun gösteriliyor`);
+    }
+
+    function addToCompare(gameId) {
+      if (compareList.includes(gameId)) {
+        showNotification('⚠️ Bu oyun zaten listede');
+        return;
+      }
+      if (compareList.length >= 3) {
+        showNotification('⚠️ En fazla 3 oyun karşılaştırabilirsiniz');
+        return;
+      }
+      compareList.push(gameId);
+      updateCompareBar();
+      showNotification('✓ Karşılaştırma listesine eklendi');
+    }
+
+    function updateCompareBar() {
+      const bar = document.getElementById('compare-bar');
+      const items = document.getElementById('compare-items');
+      if (compareList.length === 0) {
+        bar.classList.remove('active');
+        return;
+      }
+      bar.classList.add('active');
+      items.innerHTML = compareList.map(id => 
+        `<div class="compare-item">${GAMES[id].title} <span onclick="removeFromCompare('${id}')" style="cursor:pointer;margin-left:8px">✕</span></div>`
+      ).join('');
+    }
+
+    function removeFromCompare(gameId) {
+      compareList = compareList.filter(id => id !== gameId);
+      updateCompareBar();
+    }
+
+    function showCompare() {
+      if (compareList.length < 2) {
+        showNotification('⚠️ En az 2 oyun seçin');
+        return;
+      }
+      performCompare();
+    }
+
+    function performCompare() {
+      if (compareList.length < 2) {
+        showNotification('⚠️ En az 2 oyun seçin');
+        return;
+      }
+      document.getElementById('modal-title').textContent = 'Oyun Karşılaştırması';
+      document.getElementById('modal-meta').textContent = '';
+      let html = '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1.5rem">';
+      compareList.forEach(id => {
+        const game = GAMES[id];
+        html += `
+          <div>
+            <h4 style="color:#60a5fa">${game.title}</h4>
+            <p><strong>Puan:</strong> ${game.score}/10</p>
+            <p><strong>Platform:</strong> ${game.platforms.join(', ')}</p>
+            <div class="pros-cons pros" style="margin-top:1rem">
+              <strong>Artılar:</strong>
+              <ul>${game.pros.map(p => `<li>${p}</li>`).join('')}</ul>
+            </div>
+            <div class="pros-cons cons">
+              <strong>Eksiler:</strong>
+              <ul>${game.cons.map(c => `<li>${c}</li>`).join('')}</ul>
+            </div>
+          </div>
+        `;
+      });
+      html += '</div>';
+      document.getElementById('modal-body').innerHTML = html;
+      document.getElementById('modal').classList.add('open');
+    }
+
+    function openDetail(gameId) {
+      currentGameId = gameId;
+      const game = GAMES[gameId];
+      document.getElementById('modal-title').textContent = game.title;
+      document.getElementById('modal-meta').textContent = game.meta;
+      
+      let html = `
+        <div class="detail-section">
+          <h4>📊 Genel Bilgiler</h4>
+          <p><strong>Puan:</strong> ${game.score}/10</p>
+          <p><strong>Platformlar:</strong> ${game.platforms.join(', ')}</p>
+          <p><strong>Geliştirici:</strong> ${game.developer}</p>
+          <p style="margin-top:1rem">${game.description}</p>
+        </div>
+        <div class="detail-section">
+          <h4>📖 Detaylı Bilgi</h4>
+          <p>${game.details}</p>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-top:1.5rem">
+          <div>
+            <h4 style="color:#60a5fa">👍 Artıları</h4>
+            <div class="pros-cons pros">
+              <ul>${game.pros.map(p => `<li>${p}</li>`).join('')}</ul>
+            </div>
+          </div>
+          <div>
+            <h4 style="color:#60a5fa">👎 Eksileri</h4>
+            <div class="pros-cons cons">
+              <ul>${game.cons.map(c => `<li>${c}</li>`).join('')}</ul>
+            </div>
+          </div>
+        </div>
+      `;
+      
+      if (game.video) {
+        html += `
+          <h4 style="margin-top:1.5rem;color:#60a5fa">🎬 Fragman</h4>
+          <div class="video-container">
+            <iframe src="${game.video}" allowfullscreen></iframe>
+          </div>
+        `;
+      }
+      
+      document.getElementById('modal-body').innerHTML = html;
+      loadUserRating(gameId);
+      document.getElementById('modal').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('modal').classList.remove('open');
+      currentGameId = null;
+    }
+
+    function loadUserRating(gameId) {
+      const stars = document.querySelectorAll('.star');
+      const display = document.getElementById('user-rating-display');
+      const savedRating = userRatings[gameId];
+      
+      stars.forEach(star => {
+        star.classList.remove('active');
+        const rating = parseInt(star.dataset.rating);
+        if (savedRating && rating <= savedRating) star.classList.add('active');
+        star.onclick = () => {
+          userRatings[gameId] = rating;
+          localStorage.setItem('userRatings', JSON.stringify(userRatings));
+          loadUserRating(gameId);
+          showNotification(`⭐ ${rating}/10 puan verdiniz!`);
+        };
+      });
+      
+      display.textContent = savedRating ? `Puanınız: ${savedRating}/10` : 'Henüz puan vermediniz';
+    }
+
+    function showNotification(message) {
+      const notif = document.getElementById('notification');
+      notif.textContent = message;
+      notif.classList.add('show');
+      setTimeout(() => notif.classList.remove('show'), 3000);
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeModal();
+    });
+  </script>
+</body>
+</html>
